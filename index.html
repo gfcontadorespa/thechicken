@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Chicken: Tu quiniela interactiva premium para el Mundial USA 2026. Predice resultados, simula posiciones y comparte con tus amigos.">
+  <title>The Chicken 🐔🏆⚽ - Quiniela Mundialista</title>
+  
+  <!-- Google Fonts: Space Grotesk (Deportiva/Futurista) e Inter (Lectura limpia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome para iconos premium -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Hoja de estilos premium principal -->
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+  <!-- Header de la Aplicación -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="logo-glow"></div>
+        <h1><span>The Chicken</span> 🐔🏆⚽</h1>
+        <div class="points-badge-header" id="points-badge-header" style="display: none;">
+          <span class="pts-num" id="header-points-value">0</span>
+          <span class="pts-lbl">PTS</span>
+        </div>
+      </div>
+      
+      <!-- Contador para el Mundial -->
+      <div class="countdown-card" id="countdown">
+        <span class="countdown-label">Falta para el pitazo inicial:</span>
+        <div class="countdown-values">
+          <div class="time-block"><span id="days">00</span><small>días</small></div>
+          <div class="time-block"><span id="hours">00</span><small>h</small></div>
+          <div class="time-block"><span id="minutes">00</span><small>m</small></div>
+          <div class="time-block"><span id="seconds">00</span><small>s</small></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navegación por Pestañas -->
+  <nav class="app-nav">
+    <div class="nav-container">
+      <div class="nav-tabs-wrapper">
+        <button class="nav-btn active" data-tab="dashboard">
+          <i class="fa-solid fa-house-chimney"></i> Inicio
+        </button>
+        <button class="nav-btn" data-tab="groups">
+          <i class="fa-solid fa-users-rectangle"></i> Fase de Grupos
+        </button>
+        <button class="nav-btn" data-tab="bracket" id="nav-btn-bracket">
+          <i class="fa-solid fa-diagram-project"></i> Fase Final (Bracket)
+        </button>
+        <button class="nav-btn" data-tab="predictions">
+          <i class="fa-solid fa-floppy-disk"></i> Guardadas
+        </button>
+        <button class="nav-btn" data-tab="rules">
+          <i class="fa-solid fa-circle-info"></i> Reglamento
+        </button>
+      </div>
+      
+      <!-- Toggle de Modo Administrador -->
+      <div class="admin-nav-toggle-wrapper">
+        <span class="admin-toggle-label"><i class="fa-solid fa-screwdriver-wrench"></i> Modo Admin</span>
+        <label class="admin-switch">
+          <input type="checkbox" id="admin-mode-toggle">
+          <span class="admin-slider"></span>
+        </label>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Barra de Avance y Navegación del Torneo (Stepper Overhead) -->
+  <div class="tournament-stepper-bar-wrapper glass-panel">
+    <div class="stepper-bar-container">
+      <div class="stepper-track-bg"></div>
+      <div class="stepper-track-fill" id="stepper-track-fill"></div>
+      
+      <div class="step-node active" data-phase="groups" id="step-groups" data-phase-label="Fase de Grupos">
+        <div class="step-dot"><i class="fa-solid fa-users-rectangle"></i></div>
+        <div class="step-label-wrapper">
+          <span class="step-title">Fase de Grupos</span>
+          <span class="step-progress" id="step-progress-groups">0/72</span>
+        </div>
+      </div>
+      
+      <div class="step-node" data-phase="r32" id="step-r32" data-phase-label="Ronda de 32">
+        <div class="step-dot">32</div>
+        <div class="step-label-wrapper">
+          <span class="step-title">Ronda de 32</span>
+          <span class="step-progress" id="step-progress-r32">0/16</span>
+        </div>
+      </div>
+      
+      <div class="step-node" data-phase="r16" id="step-r16" data-phase-label="Octavos">
+        <div class="step-dot">16</div>
+        <div class="step-label-wrapper">
+          <span class="step-title">Octavos</span>
+          <span class="step-progress" id="step-progress-r16">0/8</span>
+        </div>
+      </div>
+      
+      <div class="step-node" data-phase="qf" id="step-qf" data-phase-label="Cuartos">
+        <div class="step-dot">8</div>
+        <div class="step-label-wrapper">
+          <span class="step-title">Cuartos</span>
+          <span class="step-progress" id="step-progress-qf">0/4</span>
+        </div>
+      </div>
+      
+      <div class="step-node" data-phase="sf" id="step-sf" data-phase-label="Semifinales">
+        <div class="step-dot">4</div>
+        <div class="step-label-wrapper">
+          <span class="step-title">Semifinales</span>
+          <span class="step-progress" id="step-progress-sf">0/2</span>
+        </div>
+      </div>
+      
+      <div class="step-node" data-phase="final" id="step-final" data-phase-label="Gran Final">
+        <div class="step-dot"><i class="fa-solid fa-crown"></i></div>
+        <div class="step-label-wrapper">
+          <span class="step-title">Gran Final</span>
+          <span class="step-progress" id="step-progress-final">0/2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal de Vistas -->
+  <main class="app-main">
+    
+    <!-- PESTAÑA 1: DASHBOARD / INICIO -->
+    <section id="dashboard" class="tab-content active">
+      <div class="dashboard-grid">
+        <!-- Tarjeta de Bienvenida -->
+        <div class="welcome-card glass-panel">
+          <div class="welcome-badge">MUNDIAL 2026</div>
+          <h2 id="welcome-title">Bienvenido a The Chicken</h2>
+          <p>
+            Prepárate para la mayor fiesta del fútbol en Canadá, México y Estados Unidos. 
+            Predice los partidos, clasifica a los mejores terceros 
+            y compite en el bracket interactivo en vivo basado en los resultados reales del Mundial.
+          </p>
+          <div class="welcome-actions">
+            <button class="btn btn-primary" onclick="document.querySelector('[data-tab=groups]').click()">
+              <i class="fa-solid fa-circle-play"></i> Comenzar a Predecir
+            </button>
+            <button class="btn btn-secondary" id="btn-quick-simulate">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Simulación Rápida (FIFA Ranks)
+            </button>
+          </div>
+        </div>
+
+        <!-- Progreso y Resumen -->
+        <div class="progress-card glass-panel">
+          <h3>Mi Progreso & Puntaje</h3>
+          <div class="progress-stats">
+            <div class="stat-circle">
+              <svg class="progress-ring" width="120" height="120">
+                <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                <circle class="progress-ring-bar" id="progress-circle-bar" stroke="var(--emerald)" stroke-width="8" stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-linecap="round" fill="transparent" r="50" cx="60" cy="60"/>
+              </svg>
+              <div class="stat-percentage" id="progress-percentage">0%</div>
+            </div>
+            <div class="progress-details">
+              <div class="detail-item" id="points-dashboard-item" style="display: none;">
+                <span class="detail-label" style="font-weight: 700; color: var(--gold);"><i class="fa-solid fa-star"></i> Puntos Acumulados:</span>
+                <span class="detail-value" id="dashboard-points-value" style="font-weight: 700; color: var(--gold);">0 Pts</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label"><i class="fa-solid fa-futbol text-emerald"></i> Fase de Grupos:</span>
+                <span class="detail-value" id="groups-prog">0 / 72</span>
+              </div>
+              <div class="detail-item" id="knockout-progress-item">
+                <span class="detail-label"><i class="fa-solid fa-diagram-project text-cyan"></i> Fase de Eliminación:</span>
+                <span class="detail-value" id="knockout-prog">0 / 32</span>
+              </div>
+              <div class="detail-item total">
+                <span class="detail-label">Total Predicho:</span>
+                <span class="detail-value" id="total-prog">0 / 104</span>
+              </div>
+            </div>
+          </div>
+          <div class="progress-actions">
+            <button class="btn btn-danger btn-sm" id="btn-clear-predictions">
+              <i class="fa-solid fa-trash-can"></i> Reiniciar Todo
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Configuración del Torneo -->
+        <div class="settings-card glass-panel">
+          <h3><i class="fa-solid fa-sliders text-cyan"></i> Ajustes de The Chicken</h3>
+          <p class="settings-desc" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Define la duración del juego de la mesa. Puedes jugar solo la fase de grupos o la copa completa.
+          </p>
+          <div class="settings-control-group">
+            <span class="control-label" style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.5rem;"><i class="fa-solid fa-calendar-days text-emerald"></i> Modo de Torneo:</span>
+            <div class="radio-toggle-wrapper">
+              <label class="radio-toggle-btn">
+                <input type="radio" name="tournament-duration" value="groups" id="duration-groups-only">
+                <span>Solo Fase de Grupos (72 part.)</span>
+              </label>
+              <label class="radio-toggle-btn">
+                <input type="radio" name="tournament-duration" value="all" id="duration-whole-tournament" checked>
+                <span>Todo el Torneo (104 part.)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Bolsa de Premios (Cash Pool Widget) -->
+        <div class="cash-pool-card glass-panel" id="dashboard-cash-pool-card" style="display: none;">
+          <div class="cash-pool-glow"></div>
+          <h3><i class="fa-solid fa-sack-dollar text-gold"></i> Bolsa de Premios de la Mesa</h3>
+          
+          <div class="cash-pool-total-wrapper">
+            <span class="cash-pool-label">POZO ACUMULADO ESTIMADO:</span>
+            <span class="cash-pool-total-value" id="cash-pool-total-value">$0 USD</span>
+          </div>
+
+          <div class="cash-pool-stats-row">
+            <div class="cash-stat">
+              <span class="cash-stat-lbl"><i class="fa-solid fa-circle-check text-emerald"></i> Recaudado:</span>
+              <span class="cash-stat-val" id="cash-pool-collected-value">$0 USD</span>
+            </div>
+            <div class="cash-stat">
+              <span class="cash-stat-lbl"><i class="fa-solid fa-hourglass-half text-warning"></i> Por Cobrar:</span>
+              <span class="cash-stat-val" id="cash-pool-pending-value">$0 USD</span>
+            </div>
+          </div>
+
+          <div class="cash-pool-divider"></div>
+
+          <div class="cash-payouts-breakdown">
+            <h4><i class="fa-solid fa-trophy text-gold"></i> Reparto Proyectado</h4>
+            
+            <div class="payout-item group-prize" id="payout-group-prize-item" style="display: none;">
+              <span class="payout-lbl"><i class="fa-solid fa-star text-gold"></i> 1° de Fase de Grupos:</span>
+              <span class="payout-val text-gold" id="payout-group-prize-value">$0 USD</span>
+            </div>
+
+            <div class="payout-item top1" id="payout-top1-item">
+              <span class="payout-lbl"><i class="fa-solid fa-crown text-gold"></i> 1° Puesto General:</span>
+              <span class="payout-val" id="payout-top1-value">$0 USD</span>
+            </div>
+
+            <div class="payout-item top2" id="payout-top2-item" style="display: none;">
+              <span class="payout-lbl"><i class="fa-solid fa-medal text-silver"></i> 2° Puesto General:</span>
+              <span class="payout-val" id="payout-top2-value">$0 USD</span>
+            </div>
+
+            <div class="payout-item top3" id="payout-top3-item" style="display: none;">
+              <span class="payout-lbl"><i class="fa-solid fa-award text-bronze"></i> 3° Puesto General:</span>
+              <span class="payout-val" id="payout-top3-value">$0 USD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL DE ADMINISTRACIÓN FINANCIERA (SOLO VISIBLE EN MODO ADMIN) -->
+      <div class="admin-only-panel glass-panel" style="margin-top: 2rem; border-color: var(--gold); display: none;">
+        <div class="admin-panel-glow"></div>
+        <h3 style="color: var(--gold); border-bottom: 1px solid rgba(255, 215, 0, 0.15); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">
+          <i class="fa-solid fa-screwdriver-wrench"></i> Administración Financiera y Cobros (La Mesa)
+        </h3>
+        
+        <div class="admin-finance-grid">
+          <!-- Configuración de Finanzas -->
+          <div class="finance-settings-section">
+            <h4><i class="fa-solid fa-gears text-gold"></i> Configuración de la Quiniela</h4>
+            
+            <div class="input-group-row" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+              <div class="form-group" style="flex: 1;">
+                <label for="admin-entry-fee" style="display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 500;">Cuota de Entrada:</label>
+                <div class="input-currency-wrapper" style="display: flex; gap: 0.35rem;">
+                  <input type="number" id="admin-entry-fee" class="admin-input-finance" min="0" value="10" style="width: 70px; padding: 0.35rem; border-radius: 4px; border: 1px solid var(--border-glass); background: #0b0f19; color: white;">
+                  <select id="admin-currency" class="admin-input-finance" style="flex: 1; padding: 0.35rem; border-radius: 4px; border: 1px solid var(--border-glass); background: #0b0f19; color: white;">
+                    <option value="USD">USD ($)</option>
+                    <option value="COP">COP ($)</option>
+                    <option value="MXN">MXN ($)</option>
+                    <option value="CLP">CLP ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" style="width: 100px;">
+                <label for="admin-friends-count" style="display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 500;">Participantes:</label>
+                <input type="number" id="admin-friends-count" class="admin-input-finance" min="1" value="10" style="width: 100%; padding: 0.35rem; border-radius: 4px; border: 1px solid var(--border-glass); background: #0b0f19; color: white;">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <label for="admin-payout-dist" style="display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 500;">Distribución del Podio Final:</label>
+              <select id="admin-payout-dist" class="admin-input-finance" style="width: 100%; padding: 0.35rem; border-radius: 4px; border: 1px solid var(--border-glass); background: #0b0f19; color: white;">
+                <option value="top1">Ganador Único (100% al 1°)</option>
+                <option value="top2">Top 2 (70% al 1° / 30% al 2°)</option>
+                <option value="top3" selected>Top 3 Clásico (60% al 1° / 30% al 2° / 10% al 3°)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="admin-group-prize-config-wrapper" style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+              <div class="checkbox-toggle-wrapper" style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="toggle-label" style="font-size: 0.85rem;"><i class="fa-solid fa-star text-gold"></i> Premio Fase de Grupos (15%):</span>
+                <label class="admin-switch small" style="margin: 0; position: relative; display: inline-block; width: 42px; height: 22px;">
+                  <input type="checkbox" id="admin-enable-group-prize" checked style="opacity: 0; width: 0; height: 0;">
+                  <span class="admin-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.1); border: 1px solid var(--border-glass); transition: .4s; border-radius: 34px;"></span>
+                </label>
+              </div>
+              <p class="settings-desc" style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                Asigna el 15% del pozo acumulado al jugador que termine en primer puesto en la jornada 72.
+              </p>
+            </div>
+          </div>
+
+          <!-- Libro de Cobros de Participantes -->
+          <div class="finance-ledger-section" style="flex: 1; min-width: 280px;">
+            <div class="ledger-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem;">
+              <h4 style="margin: 0; font-size: 0.9rem; font-weight: 600;"><i class="fa-solid fa-address-book text-emerald"></i> Libro de Cobros y Pagos</h4>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-secondary btn-sm" id="btn-email-invite" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; border-color: var(--cyan); color: var(--cyan); background: rgba(0, 229, 255, 0.03);">
+                  <i class="fa-solid fa-envelope"></i> Enviar Invitación
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btn-add-participant" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+                  <i class="fa-solid fa-user-plus"></i> Agregar Amigo
+                </button>
+              </div>
+            </div>
+
+            <div class="ledger-add-form" id="ledger-add-form" style="display: none; margin-bottom: 1rem; padding: 0.75rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 8px;">
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="new-participant-name" placeholder="Nombre de tu amigo..." style="flex: 1; padding: 0.4rem; border-radius: 4px; border: 1px solid var(--border-glass); background: #0b0f19; color: white; font-size: 0.85rem;">
+                <button class="btn btn-primary btn-sm" id="btn-save-participant" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Guardar</button>
+                <button class="btn btn-danger btn-sm" id="btn-cancel-participant" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">X</button>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 250px; overflow-y: auto; border: 1px solid var(--border-glass); border-radius: 6px;">
+              <table class="ledger-table" style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+                <thead>
+                  <tr style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-glass);">
+                    <th style="padding: 0.5rem; text-align: left;">Nombre</th>
+                    <th style="padding: 0.5rem; text-align: left; width: 65px;">Cuota</th>
+                    <th style="padding: 0.5rem; text-align: left; width: 90px;">Estado</th>
+                    <th style="padding: 0.5rem; text-align: center; width: 50px;">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-tbody">
+                  <!-- Dinámico con JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas Informativas Rápidas -->
+      <div class="info-grid">
+        <div class="info-card glass-panel">
+          <i class="fa-solid fa-globe text-cyan"></i>
+          <h4>48 Selecciones</h4>
+          <p>Un formato expandido con 12 grupos de 4 equipos cada uno.</p>
+        </div>
+        <div class="info-card glass-panel">
+          <i class="fa-solid fa-diagram-next text-emerald"></i>
+          <h4>Nueva Ronda de 32</h4>
+          <p>Clasifican el 1° y 2° de cada grupo más los 8 mejores terceros.</p>
+        </div>
+        <div class="info-card glass-panel">
+          <i class="fa-solid fa-shield-halved text-gold"></i>
+          <h4>Campeón Absoluto</h4>
+          <p>Decide quién levantará el trofeo en el MetLife Stadium el 19 de Julio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: FASE DE GRUPOS -->
+    <section id="groups" class="tab-content">
+      <div class="groups-view-toggle-bar glass-panel">
+        <span class="toggle-title"><i class="fa-solid fa-sliders text-emerald"></i> Organizar Pronósticos por:</span>
+        <div class="toggle-buttons-wrapper">
+          <button id="btn-view-by-groups" class="toggle-btn active">
+            <i class="fa-solid fa-users-rectangle"></i> Por Grupos (A-L)
+          </button>
+          <button id="btn-view-by-days" class="toggle-btn">
+            <i class="fa-solid fa-calendar-day"></i> Por Días (Calendario)
+          </button>
+        </div>
+      </div>
+
+      <div class="groups-layout">
+        <!-- Navegación lateral de Grupos A-L -->
+        <div class="groups-selector">
+          <h3>Grupos</h3>
+          <div class="groups-tabs-grid" id="groups-nav-tabs">
+            <!-- Cargado dinámicamente con JS: botones de A a L -->
+          </div>
+        </div>
+
+        <!-- Partidos del Grupo Seleccionado -->
+        <div class="group-matches-container">
+          <div class="group-header-title">
+            <h2 id="current-group-title">Grupo A</h2>
+            <div class="group-header-actions">
+              <button class="btn btn-secondary btn-sm" id="btn-simulate-group">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Simular Grupo
+              </button>
+            </div>
+          </div>
+          
+          <div class="matches-list" id="matches-list">
+            <!-- Cargado dinámicamente con JS -->
+          </div>
+        </div>
+
+        <!-- Tabla de Posiciones en Tiempo Real -->
+        <div class="group-standings-container">
+          <h3>Clasificación en Directo</h3>
+          <div class="table-responsive">
+            <table class="standings-table">
+              <thead>
+                <tr>
+                  <th title="Posición">#</th>
+                  <th>Selección</th>
+                  <th title="Partidos Jugados">PJ</th>
+                  <th title="Ganados">G</th>
+                  <th title="Empatados">E</th>
+                  <th title="Perdidos">P</th>
+                  <th title="Goles a Favor">GF</th>
+                  <th title="Goles en Contra">GC</th>
+                  <th title="Diferencia de Goles">DG</th>
+                  <th title="Puntos" class="pts-col">Pts</th>
+                </tr>
+              </thead>
+              <tbody id="standings-tbody">
+                <!-- Cargado dinámicamente con JS -->
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Leyenda de colores -->
+          <div class="standings-legend">
+            <div class="legend-item"><span class="badge badge-q-direct"></span> Clasifica (1° y 2°)</div>
+            <div class="legend-item"><span class="badge badge-q-third"></span> Zona de mejores 3°</div>
+            <div class="legend-item"><span class="badge badge-eliminated"></span> Eliminado</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: FASE DE ELIMINACIÓN DIRECTA (BRACKET) -->
+    <section id="bracket" class="tab-content">
+      <div class="bracket-instructions">
+        <h3>Fase Final del Mundial 2026</h3>
+        <p>
+          Las posiciones del grupo han determinado automáticamente el cuadro de la Ronda de 32. 
+          Haz clic en la selección que crees que ganará para **avanzarla** directamente a la siguiente fase.
+        </p>
+      </div>
+
+      <!-- Contenedor del Bracket Scrollable Horizontal -->
+      <div class="bracket-outer">
+        <div class="bracket-inner" id="bracket-container">
+          <!-- Columna 1: Ronda de 32 (Izquierda) -->
+          <div class="bracket-column">
+            <div class="bracket-stage-header">Ronda de 32</div>
+            <div class="bracket-matches-column" id="stage-r32">
+              <!-- Cargado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- Columna 2: Octavos de Final -->
+          <div class="bracket-column">
+            <div class="bracket-stage-header">Octavos de Final</div>
+            <div class="bracket-matches-column" id="stage-r16">
+              <!-- Cargado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- Columna 3: Cuartos de Final -->
+          <div class="bracket-column">
+            <div class="bracket-stage-header">Cuartos de Final</div>
+            <div class="bracket-matches-column" id="stage-qf">
+              <!-- Cargado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- Columna 4: Semifinales -->
+          <div class="bracket-column">
+            <div class="bracket-stage-header">Semifinales</div>
+            <div class="bracket-matches-column" id="stage-sf">
+              <!-- Cargado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- Columna 5: Final & Tercer Lugar -->
+          <div class="bracket-column highlight-column">
+            <div class="bracket-stage-header">Tercer Lugar & Final</div>
+            <div class="bracket-finals-column" id="stage-final">
+              <!-- Partido de Tercer Puesto -->
+              <div class="third-place-wrapper">
+                <span class="stadium-tag"><i class="fa-solid fa-map-pin"></i> 3er Puesto</span>
+                <div class="bracket-match-card small-card" id="match-103">
+                  <!-- Dinámico -->
+                </div>
+              </div>
+              
+              <!-- Partido de la Gran Final -->
+              <div class="grand-final-wrapper">
+                <span class="stadium-tag final-tag"><i class="fa-solid fa-crown text-gold"></i> Gran Final</span>
+                <div class="bracket-match-card large-card" id="match-104">
+                  <!-- Dinámico -->
+                </div>
+              </div>
+
+              <!-- Visualizador del Campeón Mundial -->
+              <div class="champion-showcase glass-panel" id="champion-display">
+                <div class="trophy-glow"></div>
+                <i class="fa-solid fa-trophy champion-trophy"></i>
+                <div class="champion-label">CAMPEÓN MUNDIAL</div>
+                <div class="champion-team" id="champion-team-name">Por Definir</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: MIS PREDICCIONES / GUARDADO -->
+    <section id="predictions" class="tab-content">
+      <div class="predictions-dashboard">
+        <div class="glass-panel save-management-card">
+          <h3><i class="fa-solid fa-floppy-disk text-emerald"></i> Gestionar Predicciones</h3>
+          <p>
+            Tus cambios se guardan localmente de forma automática. Además, puedes exportar tu configuración actual
+            como un archivo para respaldarla, importarla en otro navegador o compartirla.
+          </p>
+
+          <div class="save-actions-grid">
+            <div class="action-card">
+              <h4>Exportar Predicción</h4>
+              <p>Guarda tus picks en tu computadora como un archivo JSON o genera un reporte imprimible.</p>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <button class="btn btn-primary" id="btn-export" style="width: 100%;">
+                  <i class="fa-solid fa-download"></i> Descargar Archivo de Picks
+                </button>
+                <button class="btn btn-secondary" id="btn-generate-pdf" style="border-color: var(--danger); color: var(--danger); background: rgba(255, 71, 87, 0.05); width: 100%;">
+                  <i class="fa-solid fa-file-pdf"></i> Generar Reporte PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="action-card">
+              <h4>Importar Predicción</h4>
+              <p>Sube un archivo de picks previamente exportado (.json).</p>
+              <div class="file-upload-wrapper">
+                <label for="import-file" class="btn btn-secondary">
+                  <i class="fa-solid fa-file-import"></i> Seleccionar Archivo
+                </label>
+                <input type="file" id="import-file" accept=".json" style="display: none;">
+                <span id="import-file-name" class="uploaded-name">Ninguno seleccionado</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado de los Picks -->
+        <div class="glass-panel poll-status-card">
+          <h3>Estadísticas de tus Pronósticos</h3>
+          <div class="stats-box-grid">
+            <div class="stat-box">
+              <span class="num" id="stat-wins">0</span>
+              <span class="lbl">Partidos Ganados Predichos</span>
+            </div>
+            <div class="stat-box">
+              <span class="num" id="stat-draws">0</span>
+              <span class="lbl">Empates Predichos</span>
+            </div>
+            <div class="stat-box">
+              <span class="num" id="stat-goals">0</span>
+              <span class="lbl">Total Goles Anotados</span>
+            </div>
+            <div class="stat-box">
+              <span class="num" id="stat-avg-goals">0.0</span>
+              <span class="lbl">Promedio Goles/Partido</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: REGLAMENTO -->
+    <section id="rules" class="tab-content">
+      <div class="rules-container glass-panel">
+        <h2>Reglamento Oficial - The Chicken</h2>
+        <p class="subtitle">¿Cómo se determinan las puntuaciones de tu Quiniela?</p>
+        
+        <hr class="rules-divider">
+        
+        <div class="rules-section">
+          <h3>1. Sistema de Puntuación Estándar</h3>
+          <p>En las competencias tradicionales de quiniela o torneos de picks, los participantes acumulan puntos según la precisión de sus pronósticos:</p>
+          <ul class="rules-list">
+            <li>
+              <div class="points-badge">+5 Puntos</div>
+              <div class="points-desc">
+                <strong>Resultado Exacto:</strong> Acertar el ganador/empate y los goles de ambos equipos. 
+                <em>(Ej. Pronóstico: 2-1, Resultado Real: 2-1)</em>.
+              </div>
+            </li>
+            <li>
+              <div class="points-badge">+3 Puntos</div>
+              <div class="points-desc">
+                <strong>Diferencia de Goles:</strong> Acertar el ganador (o empate) y la diferencia de goles exacta, pero no los goles de cada uno.
+                <em>(Ej. Pronóstico: 3-1, Resultado Real: 2-0 - Gana local por 2 goles)</em>.
+              </div>
+            </li>
+            <li>
+              <div class="points-badge">+2 Puntos</div>
+              <div class="points-desc">
+                <strong>Ganador / Tendencia:</strong> Acertar quién gana el partido (o el empate), pero fallar en los goles y la diferencia.
+                <em>(Ej. Pronóstico: 1-0, Resultado Real: 3-2 - Acertó que ganaba local)</em>.
+              </div>
+            </li>
+            <li>
+              <div class="points-badge">0 Puntos</div>
+              <div class="points-desc">
+                <strong>Resultado Incorrecto:</strong> No acertar al ganador ni la tendencia del partido.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rules-section">
+          <h3>2. Fase Eliminatoria (Knockouts) y Desempate</h3>
+          <p>En el bracket interactivo, los partidos de eliminación directa ya no son a simple clic. ¡Ahora puedes pronosticar sus marcadores exactos!</p>
+          <ul class="bullet-list">
+            <li><strong>Predicción de Marcador:</strong> Puedes ingresar la puntuación final del partido (a los 90 o 120 minutos, antes de penales) para ganar puntos estándar de quiniela (+5 Exacto, +3 Diferencia, +2 Ganador).</li>
+            <li><strong>Definición por Penales:</strong> Si predices un empate (ej. 1 - 1), el sistema mostrará la marca de penales. Deberás hacer clic directamente sobre el equipo que crees que avanzará en los penaltis, marcándolo con una insignia dorada: <strong>🏆 PEN</strong>.</li>
+            <li><strong>Puntos de Avance Progresivo (Bracket):</strong> Adicionalmente al marcador, obtendrás puntos masivos por predecir al clasificado de cada ronda:
+              <ul style="margin-left: 1.5rem; margin-top: 0.25rem;">
+                <li><strong>Ronda de 32:</strong> +5 Puntos por clasificado a Octavos.</li>
+                <li><strong>Octavos de Final:</strong> +10 Puntos por clasificado a Cuartos.</li>
+                <li><strong>Cuartos de Final:</strong> +20 Puntos por clasificado a Semifinales.</li>
+                <li><strong>Semifinales:</strong> +40 Puntos por clasificado a la Final.</li>
+                <li><strong>Tercer Puesto / Finalista:</strong> +60 Puntos.</li>
+                <li><strong>Campeón del Mundo:</strong> +100 Puntos extra por coronar al rey del 2026.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rules-section" style="margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+          <h3>3. Premios y Bolsa Financiera (Cash League)</h3>
+          <p>The Chicken incorpora un gestor automatizado del dinero del grupo de amigos de la "mesa":</p>
+          <ul class="bullet-list">
+            <li><strong>Premio de la Fase de Grupos (Mini-Bono):</strong> El 15% del total del pozo acumulado de The Chicken se otorga de forma inmediata al jugador que termine en primer lugar al finalizar la jornada 72 (fase de grupos).</li>
+            <li><strong>Premios del Podio Final:</strong> El restante 85% del pozo acumulado se divide entre los 3 mejores jugadores de la tabla final al término del mundial:
+              <ul style="margin-left: 1.5rem; margin-top: 0.25rem;">
+                <li><strong>1° Puesto General:</strong> Se lleva el 60% del pozo final.</li>
+                <li><strong>2° Puesto General:</strong> Se lleva el 30% del pozo final.</li>
+                <li><strong>3° Puesto General:</strong> Se lleva el 10% del pozo final.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        
+        <!-- Botones de Onboarding / Guía de Inicio -->
+        <div class="rules-section onboarding-restarts-section" style="margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem; text-align: center;">
+          <h3>🗺️ Guías de Inicio Interactivas</h3>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            ¿Tienes dudas sobre cómo funciona la aplicación? Vuelve a reproducir cualquiera de los tours interactivos guiados paso a paso.
+          </p>
+          <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="btn-restart-tour-participant" style="padding: 0.5rem 1rem;">
+              <i class="fa-solid fa-compass text-emerald"></i> Guía del Participante
+            </button>
+            <button class="btn btn-secondary" id="btn-restart-tour-admin" style="padding: 0.5rem 1rem; border-color: var(--gold); color: var(--gold);">
+              <i class="fa-solid fa-screwdriver-wrench text-gold"></i> Guía del Administrador
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer premium -->
+  <footer class="app-footer">
+    <p>&copy; 2026 The Chicken. Diseñado con pasión futbolera para el Mundial USA 2026.</p>
+  </footer>
+
+  <!-- ==========================================================================
+       FASE 4: MODALES Y OVERLAYS DEL ONBOARDING INTERACTIVO
+       ========================================================================== -->
+
+  <!-- Modal de Bienvenida (Welcome Onboarding Modal) -->
+  <div id="onboarding-welcome-modal" class="onboarding-modal-overlay" style="display: none;">
+    <div class="onboarding-modal-container glass-panel">
+      <div class="onboarding-modal-glow"></div>
+      <i class="fa-solid fa-trophy onboarding-modal-trophy"></i>
+      <h2>¡Bienvenido a The Chicken 🐔🏆⚽!</h2>
+      <p>
+        Tu quiniela mundialista premium interactiva. Prepárate para predecir marcadores, 
+        avanzar en el bracket de eliminación directa y gestionar la caja de apuestas con tus amigos de forma ágil y moderna.
+      </p>
+      
+      <div class="onboarding-welcome-divider"></div>
+      
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem; font-weight: 500;">
+        Para comenzar, elige qué tipo de perfil deseas explorar con nuestra guía interactiva:
+      </p>
+
+      <div class="onboarding-actions-vertical" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <button class="btn onboarding-btn-primary" id="btn-start-participant-tour" style="background: linear-gradient(135deg, rgba(0, 240, 118, 0.2) 0%, rgba(18, 24, 43, 0.8) 100%); border: 1px solid var(--emerald); color: var(--emerald); padding: 0.75rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+          <i class="fa-solid fa-user-group"></i> Comenzar Guía de Participante
+        </button>
+        <button class="btn onboarding-btn-secondary" id="btn-start-admin-tour" style="background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(18, 24, 43, 0.8) 100%); border: 1px solid var(--gold); color: var(--gold); padding: 0.75rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+          <i class="fa-solid fa-screwdriver-wrench"></i> Comenzar Guía de Administrador
+        </button>
+        <button class="btn onboarding-btn-skip" id="btn-skip-onboarding" style="background: transparent; border: 1px solid rgba(255,255,255,0.05); color: var(--text-muted); padding: 0.5rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem;">
+          Omitir Introducción
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controlador Flotante del Tour (Tour Navigation Controller) -->
+  <div id="onboarding-tour-controller" class="onboarding-controller-card glass-panel" style="display: none;">
+    <div class="onboarding-controller-glow"></div>
+    <div class="onboarding-controller-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+      <span class="onboarding-tour-badge" id="onboarding-tour-badge" style="background: rgba(0, 240, 118, 0.1); border: 1px solid rgba(0, 240, 118, 0.2); color: var(--emerald); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.5px;">TUTORIAL</span>
+      <span class="onboarding-step-counter" id="onboarding-step-counter" style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">Paso 1 de 5</span>
+    </div>
+    
+    <div class="onboarding-controller-body" style="margin-bottom: 0.75rem;">
+      <h4 id="onboarding-step-title" style="margin: 0 0 0.25rem 0; font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">Título del Paso</h4>
+      <p id="onboarding-step-desc" style="margin: 0; font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4;">Descripción del paso explicativa para guiar al usuario.</p>
+    </div>
+    
+    <div class="onboarding-controller-divider" style="height: 1px; background: rgba(255,255,255,0.05); margin-bottom: 0.5rem;"></div>
+    
+    <div class="onboarding-controller-footer" style="display: flex; justify-content: space-between; align-items: center;">
+      <button class="btn btn-secondary btn-sm" id="btn-tour-back" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;"><i class="fa-solid fa-chevron-left"></i> Atrás</button>
+      <div class="onboarding-progress-dots" id="onboarding-progress-dots" style="display: flex; gap: 0.35rem;">
+        <!-- Dinámico con dots -->
+      </div>
+      <button class="btn btn-primary btn-sm" id="btn-tour-next" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;">Siguiente <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    
+    <button class="onboarding-close-btn" id="btn-tour-close" title="Salir del tutorial" style="position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.85rem; opacity: 0.6; transition: var(--transition-smooth); padding: 0.25rem;"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- Modal para Registro de Perfil en Onboarding (Onboarding Profile Modal) -->
+  <div id="onboarding-profile-modal" class="onboarding-modal-overlay" style="display: none;">
+    <div class="onboarding-modal-container glass-panel" style="max-width: 450px; padding: 2.25rem;">
+      <div class="onboarding-modal-glow" style="background: var(--emerald-glow); filter: blur(35px); opacity: 0.7;"></div>
+      <i class="fa-solid fa-trophy" style="font-size: 3rem; color: var(--emerald); margin-bottom: 1rem; filter: drop-shadow(0 0 8px var(--emerald-glow)); display: block; text-align: center;"></i>
+      <h2 style="text-align: center; font-family: var(--font-display); font-weight: 700; margin-bottom: 0.5rem; color: white; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.35rem;">
+        <span style="background: linear-gradient(to right, #ffffff, var(--emerald)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">¡Regístrate en The Chicken!</span> <span style="white-space: nowrap;">🐔🏆⚽</span>
+      </h2>
+      <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.5; text-align: center;">
+        Completa tu perfil oficial para personalizar tus pronósticos, dashboard y tu reporte de picks en PDF:
+      </p>
+      
+      <div style="display: flex; flex-direction: column; gap: 1rem; text-align: left;">
+        <div class="form-group">
+          <label style="display: block; margin-bottom: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Nombre:</label>
+          <input type="text" id="profile-firstname" placeholder="Tu nombre..." style="width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border-glass); background: #0b0f19; color: white; font-family: var(--font-body); font-size: 0.85rem; outline: none; transition: var(--transition-smooth);" required>
+        </div>
+        
+        <div class="form-group">
+          <label style="display: block; margin-bottom: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Apellido:</label>
+          <input type="text" id="profile-lastname" placeholder="Tu apellido..." style="width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border-glass); background: #0b0f19; color: white; font-family: var(--font-body); font-size: 0.85rem; outline: none; transition: var(--transition-smooth);" required>
+        </div>
+
+        <div class="form-group">
+          <label style="display: block; margin-bottom: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">País:</label>
+          <select id="profile-country" style="width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border-glass); background: #0b0f19; color: white; font-family: var(--font-body); font-size: 0.85rem; outline: none; transition: var(--transition-smooth); cursor: pointer;">
+            <!-- Dinámico con JS -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label style="display: block; margin-bottom: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Equipo Favorito:</label>
+          <select id="profile-favorite-team" style="width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border-glass); background: #0b0f19; color: white; font-family: var(--font-body); font-size: 0.85rem; outline: none; transition: var(--transition-smooth); cursor: pointer;">
+            <!-- Dinámico con JS -->
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-save-profile" style="width: 100%; margin-top: 1.5rem; padding: 0.75rem; font-weight: 700;">
+        <i class="fa-solid fa-circle-check"></i> Registrar Perfil y Comenzar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal para Enviar Invitación por Email (Admin Invite Modal) -->
+  <div id="admin-invite-modal" class="onboarding-modal-overlay" style="display: none;">
+    <div class="onboarding-modal-container glass-panel" style="max-width: 500px; padding: 2.25rem;">
+      <div class="onboarding-modal-glow" style="background: var(--cyan-glow); filter: blur(35px); opacity: 0.6;"></div>
+      <i class="fa-solid fa-paper-plane" style="font-size: 3rem; color: var(--cyan); margin-bottom: 1rem; filter: drop-shadow(0 0 8px var(--cyan-glow)); display: block; text-align: center;"></i>
+      <h2 style="text-align: center; font-family: var(--font-display); font-weight: 700; margin-bottom: 0.5rem; color: var(--cyan); text-shadow: 0 0 10px rgba(0, 229, 255, 0.2);">Enviar Invitación por Email</h2>
+      <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.5; text-align: center;">
+        Invita a tus amigos de "La Mesa" a unirse a la quiniela. Envía un correo con el enlace y los detalles automáticos de premios:
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem; text-align: left;">
+        <div class="form-group">
+          <label style="display: block; margin-bottom: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Email del Destinatario:</label>
+          <input type="email" id="invite-email-recipient" placeholder="amigo@correo.com" style="width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border-glass); background: #0b0f19; color: white; font-family: var(--font-body); font-size: 0.85rem; outline: none; transition: var(--transition-smooth);">
+        </div>
+
+        <div class="form-group">
+          <label style="display: block; margin-bottom: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Vista Previa del Mensaje:</label>
+          <textarea id="invite-email-body" style="width: 100%; height: 160px; padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border-glass); background: #0b0f19; color: var(--text-secondary); font-family: var(--font-body); font-size: 0.8rem; outline: none; line-height: 1.5; resize: none;" readonly></textarea>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+        <button class="btn btn-secondary btn-sm" id="btn-close-invite-modal" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="btn-send-email-invite" style="background: linear-gradient(135deg, var(--cyan) 0%, #00a4ba 100%); box-shadow: 0 4px 15px rgba(0, 229, 255, 0.2); color: #030712; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+          <i class="fa-solid fa-envelope"></i> Enviar Invitación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica e inicialización modular -->
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

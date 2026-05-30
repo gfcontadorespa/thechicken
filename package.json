@@ -1,0 +1,24 @@
+{
+  "name": "la-polla-de-la-mesa-2026",
+  "version": "1.0.0",
+  "description": "Quiniela interactiva para el Mundial USA 2026",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "world-cup",
+    "quiniela",
+    "polla",
+    "usa-2026",
+    "football",
+    "predictor"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
