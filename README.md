@@ -84,3 +84,4 @@ En la pestaña **Reglamento** integrada dentro de la propia aplicación, se espe
 
 ---
 *&copy; 2026 La Polla de la Mesa. Desarrollado con pasión futbolera.*
+# thechicken
